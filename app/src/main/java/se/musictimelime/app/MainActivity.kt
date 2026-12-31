@@ -99,7 +99,7 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("MUSIC TIMELINE", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                Text("0.1.0", color = Color(0xFFBEB4D8), fontSize = 12.sp)
+                Text("0.2.0", color = Color(0xFFBEB4D8), fontSize = 12.sp)
             }
             Text("Ett musikspel för hela familjen", color = Color(0xFFCEC5E5))
             if (phase == GamePhase.CATALOG) {
@@ -133,7 +133,7 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
                     }
                 }
                 Button(onClick = { phase = GamePhase.PLAYING }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Starta demospel (tryck eller vänd nedåt)")
+                    Text(if (selectedTrack == null) "Starta demospel" else "Starta spel")
                 }
                 OutlinedButton(onClick = { phase = GamePhase.CATALOG }, modifier = Modifier.fillMaxWidth()) {
                     Text("Sök låtar i musikkatalogen")
