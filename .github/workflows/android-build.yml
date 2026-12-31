@@ -34,7 +34,9 @@ jobs:
           echo "=== APK package metadata ==="
           "$AAPT" dump badging "$APK" | head -n 5
           echo "=== APK signature verification ==="
-          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
+          grep -q "Verified using v1 scheme (JAR signing): true" apk-signature.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature.txt
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
