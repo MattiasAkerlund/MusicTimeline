@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,8 +31,9 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ColumnScope.MusicCatalogScreen(
-    onTrackSelected: (MusicTrack) -> Unit,
-    onBack: () -> Unit
+    selectedTracks: List<MusicTrack>,
+    onToggleTrack: (MusicTrack) -> Unit,
+    onDone: () -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<MusicTrack>>(emptyList()) }
@@ -42,8 +42,8 @@ fun ColumnScope.MusicCatalogScreen(
     val scope = rememberCoroutineScope()
 
     Column(
-        modifier = Modifier.fillMaxWidth().weight(1f).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -55,11 +55,11 @@ fun ColumnScope.MusicCatalogScreen(
                 color = Color.White,
                 fontWeight = FontWeight.Black
             )
-            OutlinedButton(onClick = onBack) { Text("Tillbaka") }
+            OutlinedButton(onClick = onDone) { Text("Klar (${selectedTracks.size})") }
         }
 
         Text(
-            text = "Sök låttitlar och artister via MusicBrainz. Katalogen innehåller metadata, inte ljud.",
+            text = "Sök efter låtar och lägg till flera i samma spel. Katalogen innehåller metadata, inte ljud.",
             color = Color(0xFFCEC5E5)
         )
 
@@ -92,21 +92,17 @@ fun ColumnScope.MusicCatalogScreen(
             Text(if (isLoading) "Söker…" else "Sök")
         }
 
-        if (isLoading) {
-            CircularProgressIndicator()
-        }
-
-        errorMessage?.let {
-            Text(it, color = Color(0xFFFFB4AB))
-        }
+        if (isLoading) CircularProgressIndicator()
+        errorMessage?.let { Text(it, color = Color(0xFFFFB4AB)) }
 
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(results, key = { it.id }) { track ->
+                val isSelected = selectedTracks.any { it.id == track.id }
                 Card(
-                    modifier = Modifier.fillMaxWidth().clickable { onTrackSelected(track) },
+                    modifier = Modifier.fillMaxWidth().clickable { onToggleTrack(track) },
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF302846))
                 ) {
                     Column(
@@ -121,8 +117,8 @@ fun ColumnScope.MusicCatalogScreen(
                             style = MaterialTheme.typography.bodySmall
                         )
                         Text(
-                            "Välj låt",
-                            color = Color(0xFF9ED9D2),
+                            if (isSelected) "✓ Tillagd – tryck för att ta bort" else "+ Lägg till i spelet",
+                            color = if (isSelected) Color(0xFF9ED9D2) else Color(0xFFCEC5E5),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
