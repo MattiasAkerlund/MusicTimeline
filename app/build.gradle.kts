@@ -22,6 +22,13 @@ android {
         enableV2Signing = true
     }
 
+    // Explicitly attach the configured debug signing setup to the debug variant.
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     // Keep Java and Kotlin bytecode targets aligned.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
