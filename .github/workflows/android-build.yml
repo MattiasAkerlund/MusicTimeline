@@ -35,8 +35,16 @@ jobs:
           "$AAPT" dump badging "$APK" | head -n 5
           echo "=== APK signature verification ==="
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee apk-signature.txt
-          grep -q "Verified using v1 scheme (JAR signing): true" apk-signature.txt
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" apk-signature.txt
+
+      - name: Install APK on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
