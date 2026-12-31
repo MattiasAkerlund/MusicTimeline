@@ -28,10 +28,20 @@ data class MusicTrack(
         }
     }
 
+    /**
+     * Opens the exact track when its Spotify ID is known; otherwise opens a
+     * Spotify search for the title and artist. Search results must be checked
+     * by the player before playback.
+     */
     val spotifyUrl: String?
-        get() = spotifyTrackId
-            ?.takeIf { SPOTIFY_ID.matches(it) }
-            ?.let { "https://open.spotify.com/track/$it" }
+        get() {
+            val validId = spotifyTrackId?.takeIf { SPOTIFY_ID.matches(it) }
+            return if (validId != null) {
+                "https://open.spotify.com/track/$validId"
+            } else {
+                "https://open.spotify.com/search/${Uri.encode("$artist $title")}"
+            }
+        }
 
     private companion object {
         val SPOTIFY_ID = Regex("[A-Za-z0-9]{22}")
