@@ -12,7 +12,8 @@ Detta är en första UI-/spel-flödesprototyp, inte en färdig musikapp.
 - Inställning för tänkt låtlängd
 
 ## Viktiga begränsningar
-- Ingen kommersiell musik eller streamingkälla är ansluten.
+- Ingen kommersiell musik eller streamingkälla är ansluten. Spotify används endast som extern länk, inte som en fri streaming-API.
+- `MusicProvider.kt` definierar en provider-gräns och en gemensam `MusicTrack`-modell. Ingen konkret katalogleverantör är ansluten ännu.
 - Demo-kortet är fiktivt.
 - Låtlängdsreglaget är ännu inte kopplat till en ljudspelare.
 - Rörelsedetekteringen behöver testas på den faktiska telefonen och kalibreras.
@@ -26,7 +27,7 @@ Detta är en första UI-/spel-flödesprototyp, inte en färdig musikapp.
 5. Kör appen från Android Studio.
 
 ## Nästa utvecklingssteg
-1. Lägg till licensierad musikkatalog med uttryckligt godkännande för musikquiz.
+1. Välj en musikkatalog vars licens uttryckligen tillåter användningen i musikquiz och implementera `MusicProvider`.
 2. Implementera provider-gränssnitt och riktig ljuduppspelning med AndroidX Media3.
 3. Lägg till databas för låtar, kategorier, egna spellistor och spelhistorik.
 4. Förbättra sensorernas orienteringslogik med debouncing och kalibrering.
