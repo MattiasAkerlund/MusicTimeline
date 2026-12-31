@@ -1,34 +1,35 @@
-# Music Timeline – Android prototyp 0.1.0
+# Music Timeline – Android-app 0.2.0
 
-Detta är en första UI-/spel-flödesprototyp, inte en färdig musikapp.
+Music Timeline är ett musikquiz där spelarna placerar låtar i rätt tidsordning.
 
-## Innehåll
-- Kotlin + Jetpack Compose
-- Kategorival och val av individuellt/lag
-- Grundflöde: redo → spela → avslöja
-- Accelerometerhändelser för skärm nedåt/uppåt
-- Demo-kort med tydligt fiktiva metadata
-- Enkel manuell poängräkning
-- Inställning för tänkt låtlängd
+## Nuvarande funktioner
+- Kotlin + Jetpack Compose.
+- Kategorival och val av individuellt spel eller lag.
+- Spelflöde: redo → spela → avslöja.
+- Rörelsestyrning med telefonens accelerometer.
+- Sökning efter låtmetadata via MusicBrainz.
+- Visning av låttitel, artist och första utgivningsår när uppgiften finns.
+- Öppna en Spotify-sökning för vald låt.
 
-## Viktiga begränsningar
-- Ingen kommersiell musik eller streamingkälla är ansluten. Spotify används endast som extern länk, inte som en fri streaming-API.
-- `MusicProvider.kt` definierar en provider-gräns och en gemensam `MusicTrack`-modell. Ingen konkret katalogleverantör är ansluten ännu.
-- Demo-kortet är fiktivt.
-- Låtlängdsreglaget är ännu inte kopplat till en ljudspelare.
-- Rörelsedetekteringen behöver testas på den faktiska telefonen och kalibreras.
-- Ingen APK har byggts i detta projekt.
+## Musik och licenser
+- MusicBrainz används för metadata, inte ljudfiler. Den publika webbtjänsten är kostnadsfri för icke-kommersiell användning och kräver en identifierande User-Agent.
+- Appen begränsar MusicBrainz-anrop till högst ett per sekund.
+- Spotify öppnas externt. Appen använder inte Spotifys API för att strömma musik och spelar inte upp kommersiella inspelningar själv.
+- En Spotify-sökning kan visa flera versioner av en låt; kontrollera rätt inspelning innan uppspelning.
+- Kommersiell användning av MusicBrainz-tjänsten behöver utredas separat.
 
 ## Bygg
-1. Installera Android Studio.
-2. Öppna projektmappen.
-3. Låt Gradle synkronisera.
-4. Anslut en Android-telefon med USB-felsökning aktiverad eller använd emulator.
-5. Kör appen från Android Studio.
+Projektet använder Android Gradle Plugin 8.7.3, Kotlin 2.0.21 och Java 17.
 
-## Nästa utvecklingssteg
-1. Välj en musikkatalog vars licens uttryckligen tillåter användningen i musikquiz och implementera `MusicProvider`.
-2. Implementera provider-gränssnitt och riktig ljuduppspelning med AndroidX Media3.
-3. Lägg till databas för låtar, kategorier, egna spellistor och spelhistorik.
-4. Förbättra sensorernas orienteringslogik med debouncing och kalibrering.
-5. Bygg och testa APK på fysisk enhet.
+1. Öppna projektets rotmapp i Android Studio.
+2. Använd Gradle 8.9 eller generera en Gradle Wrapper med version 8.9.
+3. Låt Gradle synkronisera och bygg appens debug-variant.
+
+GitHub Actions kör också `gradle assembleDebug` för pushar och pull requests.
+
+## Kända begränsningar
+- MusicBrainz ger metadata, inte ljud eller garanterad träffsäkerhet för kommersiella låtar.
+- Låtuppspelning sker manuellt i Spotify eller annan godkänd musiktjänst.
+- Kategorier och lagläge är ännu inte kopplade till filtrering respektive separat poängsättning.
+- Låtlängdsinställningen är ännu inte kopplad till uppspelning.
+- Accelerometerbeteendet behöver verifieras på fysisk telefon.
