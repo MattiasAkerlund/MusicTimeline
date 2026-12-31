@@ -3,8 +3,6 @@ package se.musictimelime.app
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.lock
-import kotlinx.coroutines.sync.unlock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -24,7 +22,7 @@ object MusicBrainzProvider : MusicProvider {
 
     private const val BASE_URL = "https://musicbrainz.org/ws/2"
     private const val USER_AGENT =
-        "MusicTimeline/0.2.0 (https://github.com/MattiasAkerlund/MusicTimeline)"
+        "MusicTimeline/0.3.0 (https://github.com/MattiasAkerlund/MusicTimeline)"
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 10_000
 
