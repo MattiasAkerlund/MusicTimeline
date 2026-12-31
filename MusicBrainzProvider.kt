@@ -3,7 +3,8 @@ package se.musictimelime.app
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.lock
+import kotlinx.coroutines.sync.unlock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -60,15 +61,19 @@ object MusicBrainzProvider : MusicProvider {
         }
     }
 
-    private suspend fun <T> performRateLimitedRequest(block: suspend () -> T): T =
-        requestMutex.withLock {
+    private suspend fun <T> performRateLimitedRequest(block: suspend () -> T): T {
+        requestMutex.lock()
+        try {
             val elapsed = System.currentTimeMillis() - lastRequestAtMs
             if (lastRequestAtMs != 0L && elapsed < 1_000L) {
                 delay(1_000L - elapsed)
             }
             lastRequestAtMs = System.currentTimeMillis()
-            block()
+            return block()
+        } finally {
+            requestMutex.unlock()
         }
+    }
 
     private suspend fun getJson(endpoint: String): JSONObject = withContext(Dispatchers.IO) {
         val connection = (URL(endpoint).openConnection() as HttpURLConnection).apply {
