@@ -12,8 +12,21 @@ android {
         applicationId = "se.musictimelime.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
+    }
+
+    // Explicitly enable both APK signature schemes for broader installer compatibility.
+    signingConfigs.getByName("debug") {
+        enableV1Signing = true
+        enableV2Signing = true
+    }
+
+    // Explicitly attach the configured debug signing setup to the debug variant.
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     // Keep Java and Kotlin bytecode targets aligned.
