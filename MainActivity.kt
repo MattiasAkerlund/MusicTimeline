@@ -16,11 +16,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private enum class GamePhase { READY, PLAYING, REVEAL }
+private enum class GamePhase { READY, PLAYING, REVEAL, CATALOG }
 private data class TrackCard(val title: String, val artist: String, val year: Int)
 
 class MainActivity : ComponentActivity(), SensorEventListener {
@@ -80,8 +81,10 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
     var score by remember { mutableIntStateOf(0) }
     var showSettings by remember { mutableStateOf(false) }
     var playerMode by remember { mutableStateOf("Lag") }
+    var selectedTrack by remember { mutableStateOf<MusicTrack?>(null) }
+    val context = LocalContext.current
 
-    // Placeholder metadata only. No commercial recording or streaming source is bundled.
+    // Clearly labelled fallback until a real catalogue result has been selected.
     val demoCard = TrackCard("Exempellåt", "Exempelartist", 2004)
 
     setMotionCallbacks(
@@ -99,7 +102,15 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
                 Text("0.1.0", color = Color(0xFFBEB4D8), fontSize = 12.sp)
             }
             Text("Ett musikspel för hela familjen", color = Color(0xFFCEC5E5))
-            if (phase == GamePhase.READY) {
+            if (phase == GamePhase.CATALOG) {
+                MusicCatalogScreen(
+                    onTrackSelected = { track ->
+                        selectedTrack = track
+                        phase = GamePhase.READY
+                    },
+                    onBack = { phase = GamePhase.READY }
+                )
+            } else if (phase == GamePhase.READY) {
                 Text("Välj kategori", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 listOf("Pop & hits", "80-tal", "90-tal", "00-tal", "Rock", "Svenskt", "Barn 7–10", "Egna spellistor")
                     .chunked(2).forEach { pair ->
@@ -124,14 +135,36 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
                 Button(onClick = { phase = GamePhase.PLAYING }, modifier = Modifier.fillMaxWidth()) {
                     Text("Starta demospel (tryck eller vänd nedåt)")
                 }
+                OutlinedButton(onClick = { phase = GamePhase.CATALOG }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Sök låtar i musikkatalogen")
+                }
                 OutlinedButton(onClick = { showSettings = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Inställningar")
                 }
+                Text(
+                    selectedTrack?.let { "Vald låt: ${it.title} – ${it.artist}" } ?: "Ingen riktig låt vald ännu",
+                    color = Color(0xFFBEB4D8)
+                )
                 Text("Vald kategori: $category", color = Color(0xFFBEB4D8))
             } else if (phase == GamePhase.PLAYING) {
                 Spacer(Modifier.height(40.dp))
                 Text("LYSSNA!", color = Color(0xFFEAB54F), fontSize = 34.sp, fontWeight = FontWeight.Black)
-                Text("Låten spelas inte i denna prototyp ännu.", color = Color.White)
+                Text(
+                    if (selectedTrack == null) {
+                        "Välj en låt i katalogen först. Demokortet innehåller inget ljud."
+                    } else {
+                        "Öppna låten i Spotify och starta uppspelningen där. Kom sedan tillbaka hit."
+                    },
+                    color = Color.White
+                )
+                if (selectedTrack != null) {
+                    Button(
+                        onClick = { ExternalMusicLinks.openSpotifyTrack(context, selectedTrack!!) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Öppna låten i Spotify")
+                    }
+                }
                 Text("Vänd telefonen uppåt när ni vill avslöja kortet.", color = Color(0xFFCEC5E5))
                 Button(onClick = { phase = GamePhase.REVEAL }, modifier = Modifier.fillMaxWidth()) {
                     Text("Avslöja kort manuellt")
@@ -141,11 +174,23 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
                     Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("MUSIKKORT", color = Color(0xFFEAB54F), fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(24.dp))
-                        Text(demoCard.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black)
-                        Text(demoCard.artist, color = Color(0xFFEAB54F), fontSize = 19.sp)
+                        Text(selectedTrack?.title ?: demoCard.title, color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                        Text(selectedTrack?.artist ?: demoCard.artist, color = Color(0xFFEAB54F), fontSize = 19.sp)
                         Spacer(Modifier.height(20.dp))
-                        Text(demoCard.year.toString(), color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Black)
-                        Text("DEMO – INTE EN RIKTIG LÅT", color = Color(0xFFCEC5E5), fontSize = 10.sp)
+                        Text(
+                            selectedTrack?.releaseYear?.toString() ?: if (selectedTrack == null) demoCard.year.toString() else "Årtal saknas",
+                            color = Color.White,
+                            fontSize = 42.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                        if (selectedTrack == null) {
+                            Text("DEMO – INTE EN RIKTIG LÅT", color = Color(0xFFCEC5E5), fontSize = 10.sp)
+                        } else {
+                            Text("MUSIKBRAINZ-METADATA", color = Color(0xFFCEC5E5), fontSize = 10.sp)
+                            OutlinedButton(onClick = { ExternalMusicLinks.openSpotifyTrack(context, selectedTrack!!) }) {
+                                Text("Öppna i Spotify")
+                            }
+                        }
                     }
                 }
                 Text("Manuell poäng: $score", color = Color.White, fontSize = 20.sp)
@@ -153,7 +198,13 @@ private fun MusicTimelineApp(setMotionCallbacks: ((() -> Unit), (() -> Unit)) ->
                     OutlinedButton(onClick = { score++ }) { Text("+ Poäng") }
                     OutlinedButton(onClick = { score = (score - 1).coerceAtLeast(0) }) { Text("− Poäng") }
                 }
-                Button(onClick = { phase = GamePhase.READY }, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        selectedTrack = null
+                        phase = GamePhase.READY
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text("Nästa omgång")
                 }
             }
